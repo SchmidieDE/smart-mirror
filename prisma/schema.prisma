@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  directUrl = env("DIRECT_URL")
+  url       = env("DATABASE_URL")
+}
+
+model Widget {
+  id        String   @id @default(cuid())
+  type      String   // clock, weather, calendar, news, todo, etc.
+  title     String
+  config    Json     @default("{}")
+  posX      Int      @default(0)
+  posY      Int      @default(0)
+  width     Int      @default(1)
+  height    Int      @default(1)
+  enabled   Boolean  @default(true)
+  mirrorId  String
+  mirror    Mirror   @relation(fields: [mirrorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([mirrorId])
+}
+
+model Mirror {
+  id        String   @id @default(cuid())
+  name      String
+  theme     String   @default("dark")
+  layout    Json     @default("{}")
+  widgets   Widget[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
